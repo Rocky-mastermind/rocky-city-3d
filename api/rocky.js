@@ -1,5 +1,4 @@
-// ROCKY CITY 3D API — by ALVEE EVAN
-// GET /api/rocky
+// api/rocky.js
 export default function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.status(200).json({
