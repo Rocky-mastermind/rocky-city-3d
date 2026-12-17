@@ -6,12 +6,12 @@ export default function handler(req, res) {
     game: "ROCKY CITY 3D",
     owner: "ALVEE EVAN",
     missions: [
-      { id: 1, title: "Checkpoint e jao, ROCKY!", reward: 500 },
-      { id: 2, title: "Coin nao 20 ta!", reward: 500 },
-      { id: 3, title: "ALVEE EVAN er mission sesh koro!", reward: 500 },
-      { id: 4, title: "Gari theke neme fight koro!", reward: 250 },
-      { id: 5, title: "Cityr onno prante jao!", reward: 500 },
-      { id: 6, title: "ROCKY style e checkpoint nao!", reward: 500 }
+      { id: 1, title: "Reach the checkpoint, ROCKY!", reward: 500 },
+      { id: 2, title: "Collect 20 coins!", reward: 500 },
+      { id: 3, title: "Pick up the passenger!", reward: 500 },
+      { id: 4, title: "Get out of the car and fight!", reward: 250 },
+      { id: 5, title: "Drive to the other side of the city!", reward: 500 },
+      { id: 6, title: "Escape the police helicopter!", reward: 500 }
     ]
   });
 }
