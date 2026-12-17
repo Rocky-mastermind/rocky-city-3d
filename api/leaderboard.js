@@ -1,7 +1,4 @@
-// ROCKY CITY 3D leaderboard API — by ALVEE EVAN
-// GET /api/leaderboard
-// Note: eta demo data. Real online leaderboard chaile pore free database
-// (jemon Vercel Postgres / Supabase free tier) add kora jabe.
+// api/leaderboard.js
 export default function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.status(200).json({
