@@ -1,5 +1,7 @@
-<!-- index.html -->
 <!doctype html>
+<!-- index.html | ROCKY CITY 3D by ALVEE EVAN
+Open City: door/E gari theke nama-otha, punch/F, kick/G,
+gas samne, brake pichone/back, RUN sprint, slow/fast button, English song -->
 <html lang="en"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -44,6 +46,11 @@ button{font:inherit;cursor:pointer;border:0;color:#fff}
 #touch .gas{width:76px;height:76px;background:rgba(34,197,94,.5)}
 #touch .nitro{width:84px;height:84px;border-color:#ff8a00;background:rgba(60,20,4,.65);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
 #touch .nitro small{font-size:10px;font-weight:900;color:#ffb020;letter-spacing:1px}
+#lyric{position:fixed;left:50%;transform:translateX(-50%);bottom:292px;z-index:10;background:rgba(10,4,28,.55);border:1px solid rgba(255,183,213,.5);color:#ffe4f1;padding:7px 16px;border-radius:999px;font-weight:800;font-size:14px;white-space:nowrap;backdrop-filter:blur(8px)}
+#touch .fight{display:none;background:rgba(190,24,93,.62);border-color:#f9a8d4}
+body.on-foot #touch .fight{display:block}
+body.on-foot #touch .nitro{border-color:#67e8f9}
+.hud-actions{flex-wrap:wrap;justify-content:center;max-width:96vw}
 body.mode-drive #touch [data-key=gas],body.mode-drive #touch [data-key=brake],body.mode-run #touch [data-key=gas],body.mode-run #touch [data-key=brake]{display:none}
 #startScreen{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background-image:url("assets/hero.webp"),linear-gradient(180deg,#2a0a5e,#ff2e63 62%,#ff8a00);background-position:center;background-size:cover}
 .hero-shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,2,22,.9),rgba(8,2,22,.35) 48%,rgba(8,2,22,.05) 78%)}
@@ -86,7 +93,7 @@ h1 span{background:linear-gradient(90deg,#00e5ff,#67e8f9);-webkit-background-cli
 .final-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
 .final-stats div{background:rgba(255,255,255,.1);border-radius:16px;padding:14px 4px}
 .final-stats b{display:block;font-size:22px;color:#ffd166}
-@media(max-width:720px){
+@media(max-width:720px){#lyric{bottom:278px;font-size:12px;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 #scoreTop{font-size:34px}#missionBox{top:56px;min-width:205px}#minimap{width:86px;height:86px}
 #speedBox{bottom:188px}.bottom-sheet{padding:10px 12px 14px;max-height:68dvh}
 .card .avatar{font-size:32px}.tabs button,.modes button{font-size:12.5px;padding:9px 2px}
@@ -104,17 +111,19 @@ h1 span{background:linear-gradient(90deg,#00e5ff,#67e8f9);-webkit-background-cli
 <canvas id="minimap" width="150" height="150" class="hidden"></canvas>
 <div id="countdown" class="hidden">3</div><div id="toast"></div>
 <div id="bustedMeter" class="hidden"><span>BUSTED</span><div><i id="bustedBar"></i></div></div>
+<div id="lyric" class="hidden">🎵 Rocky city lights are shining bright ✨</div>
 <div id="speedBox" class="hidden"><div><b id="speed">0</b><small> km/h</small></div>
 <div class="bar"><i id="nitroBar"></i></div><div class="bar health"><i id="healthBar"></i></div></div>
 <div id="bottomButtons" class="hidden">
 <div class="hud-actions">
 <button id="pauseBtn">⏸️</button><button id="radioBtn">📻</button>
-<button id="cameraBtn">🎥</button><button id="soundBtn">🔊</button><button id="homeBtn">🏠</button>
+<button id="cameraBtn">🎥</button><button id="soundBtn">🔊</button><button id="musicBtn">🎵</button><button id="speedModeBtn">🚀</button><button id="doorBtn">🚪</button><button id="homeBtn">🏠</button>
 </div>
 <div id="touch">
 <button data-key="left">◀</button><button data-key="brake">▼</button>
 <button data-key="nitro" class="nitro" id="nitroBtn">🔥<small>NITRO</small></button>
 <button data-key="gas" class="gas">▲</button><button data-key="right">▶</button>
+<button id="punchBtn" class="fight">👊</button><button id="kickBtn" class="fight">🦶</button>
 </div></div>
 <section id="startScreen"><div class="hero-shade"></div>
 <div class="menu-top"><p class="eyebrow">ALVEE EVAN PRESENTS</p>
@@ -153,6 +162,9 @@ h1 span{background:linear-gradient(90deg,#00e5ff,#67e8f9);-webkit-background-cli
 <div class="setting-row"><span>🔊 Sound</span><button class="toggle on" id="soundToggle">ON</button></div>
 <div class="setting-row"><span>📳 Vibration</span><button class="toggle on" id="vibrateToggle">ON</button></div>
 <div class="setting-row"><span>📻 Radio — ROCKY FM</span><button class="toggle" id="radioToggle">OFF</button></div>
+<div class="setting-row"><span>🎵 English Song — Rocky City Lights</span><button class="toggle on" id="musicToggle">ON</button></div>
+<div class="setting-row"><span>🚪 Gari theke nama / otha</span><span>🚪 button · E</span></div>
+<div class="setting-row"><span>👊 Fight</span><span>👊 Punch · 🦶 Kick · F / G</span></div>
 </div>
 <nav class="modes">
 <button class="mode active" data-mode="drive">🚗 Drive</button>
@@ -286,6 +298,31 @@ pole.position.y=3;lamp.add(pole);
 const bulb=new THREE.Mesh(new THREE.SphereGeometry(.34,10,10),lampMat);
 bulb.position.y=6.05;lamp.add(bulb);
 lamp.position.set(i*STEP-ROAD_W/2-1.4,0,j*STEP+14);scene.add(lamp)}}}
+{const sea=new THREE.Mesh(new THREE.PlaneGeometry(360,CITY*2+320),
+new THREE.MeshStandardMaterial({color:0x0ea5b7,roughness:.15,metalness:.35,transparent:true,opacity:.92,emissive:0x075985,emissiveIntensity:.45}));
+sea.rotation.x=-Math.PI/2;sea.position.set(-CITY-190,.04,0);scene.add(sea);
+const sand=new THREE.Mesh(new THREE.PlaneGeometry(52,CITY*2+160),
+new THREE.MeshStandardMaterial({color:0xf6d7a8,roughness:1}));
+sand.rotation.x=-Math.PI/2;sand.position.set(-CITY-26,.06,0);sand.receiveShadow=true;scene.add(sand);
+const palmTrunk=new THREE.MeshStandardMaterial({color:0x8a5a3b,roughness:1});
+const palmLeaf=new THREE.MeshStandardMaterial({color:0x16a34a,roughness:.85,emissive:0x14532d,emissiveIntensity:.35,side:THREE.DoubleSide});
+for(let i=0;i<26;i++){const palm=new THREE.Group();
+const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.38,7.5,8),palmTrunk);
+trunk.position.y=3.75;trunk.rotation.z=rand(-.16,.16);trunk.castShadow=true;palm.add(trunk);
+for(let k=0;k<7;k++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.55,4.6,5),palmLeaf);
+const a=k/7*Math.PI*2;
+leaf.position.set(Math.cos(a)*1.7,7.9,Math.sin(a)*1.7);
+leaf.rotation.set(Math.sin(a)*1.15,0,-Math.cos(a)*1.15);
+leaf.scale.set(1,1,.28);palm.add(leaf)}
+const coco=new THREE.Mesh(new THREE.SphereGeometry(.34,10,8),
+new THREE.MeshStandardMaterial({color:0x65a30d,roughness:.8}));
+coco.position.y=7.35;palm.add(coco);
+palm.position.set(-CITY-rand(8,38),0,rand(-CITY,CITY));
+scene.add(palm)}
+for(let i=0;i<16;i++){const cloud=new THREE.Sprite(new THREE.SpriteMaterial({
+map:glowTex("rgba(255,255,255,.85)","rgba(255,183,213,.35)"),transparent:true,depthWrite:false,opacity:.75}));
+cloud.scale.set(rand(70,150),rand(18,34),1);
+cloud.position.set(rand(-420,420),rand(95,170),rand(-460,-260));scene.add(cloud)}}
 function makePoints(n,color,size,opacity){const pos=new Float32Array(n*3);
 for(let i=0;i<n;i++)pos.set([rand(-70,70),rand(0,45),rand(-70,70)],i*3);
 const geo=new THREE.BufferGeometry();
@@ -355,6 +392,7 @@ const headlight=new THREE.SpotLight(0xffe9b0,260,70,.55,.45,1.6);
 headlight.position.set(0,1,2.6);headlight.target.position.set(0,0,26);
 player.add(headlight,headlight.target);
 const police=makeCar(0xf8fafc,{police:true});scene.add(police);
+const parkedCar=makeCar(0x06b6d4,{hero:true});parkedCar.visible=false;scene.add(parkedCar);
 function makeAnime(hairColor,outfitColor,name){
 const g=new THREE.Group();
 const skin=new THREE.MeshStandardMaterial({color:0xf2c49b,roughness:.65});
@@ -386,9 +424,9 @@ const torso=new THREE.Mesh(new THREE.CylinderGeometry(.34,.44,1.05,14),outfit);
 torso.position.y=1.72;torso.castShadow=true;g.add(torso);
 const trim=new THREE.Mesh(new THREE.TorusGeometry(.37,.045,8,24),new THREE.MeshBasicMaterial({color:0xff2e63}));
 trim.position.y=2.18;trim.rotation.x=Math.PI/2;g.add(trim);
-g.userData.armR=new THREE.Group();
+g.userData.armR=new THREE.Group();g.userData.armL=new THREE.Group();
 for(const side of[-1,1]){
-const pivot=side===1?g.userData.armR:new THREE.Group();
+const pivot=side===1?g.userData.armR:g.userData.armL;
 pivot.position.set(side*.46,2.12,0);
 const arm=new THREE.Mesh(new THREE.CylinderGeometry(.11,.09,.95,10),outfit);
 arm.position.y=-.45;pivot.add(arm);
@@ -398,6 +436,7 @@ pivot.rotation.z=side*.18;g.add(pivot);
 const leg=new THREE.Mesh(new THREE.CylinderGeometry(.15,.12,1.18,10),
 new THREE.MeshStandardMaterial({color:0x111827,roughness:.85}));
 leg.position.set(side*.2,.62,0);leg.castShadow=true;g.add(leg);
+if(side===1)g.userData.legR=leg;else g.userData.legL=leg;
 const shoe=new THREE.Mesh(new THREE.BoxGeometry(.24,.14,.46),
 new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xff2e63,emissiveIntensity:.35}));
 shoe.position.set(side*.2,.07,.1);g.add(shoe)}
@@ -412,7 +451,9 @@ for(const[hair,outfit,x,z,r]of[[0xec4899,0x7c3aed,-6.5,18,.7],[0xf59e0b,0x0ea5e9
 [0x22c55e,0x111827,-9.5,-38,1.4],[0xef4444,0xf8fafc,64.5,12,-1.5],
 [0x06b6d4,0xec4899,-64.5,-14,1.6],[0xa855f7,0xf59e0b,12,-64.5,.2],
 [0xf8fafc,0xdc2626,-14,64.5,3],[0x1d2fa8,0x10b981,120.5,-42,-1.2]]){
-const npc=makeAnime(hair,outfit);npc.position.set(x,0,z);npc.rotation.y=r;npcs.push(npc)}
+const npc=makeAnime(hair,outfit);npc.position.set(x,0,z);npc.rotation.y=r;
+npc.userData.hp=100;npc.userData.home=new THREE.Vector3(x,0,z);
+npc.userData.aggro=false;npc.userData.dead=0;npc.userData.hitCd=0;npcs.push(npc)}
 const traffic=[];
 for(let i=0;i<16;i++){
 const car=makeCar(pick([0x2563eb,0xdc2626,0xf59e0b,0x10b981,0x8b5cf6,0xec4899,0xe2e8f0,0x06b6d4]));
@@ -443,7 +484,7 @@ beam.position.y=23;
 const cpSign=new THREE.Sprite(new THREE.SpriteMaterial({map:signTex("ROCKY MISSION","#00e5ff"),transparent:true,depthWrite:false}));
 cpSign.scale.set(7,1.75,1);cpSign.position.y=8.4;
 checkpoint.add(ring,beam,cpSign);scene.add(checkpoint);
-const sel={hero:"rocky",car:"sedan",color:0x06b6d4,world:"beach",mode:"drive",vibrate:true,radio:false};
+const sel={hero:"rocky",car:"sedan",color:0x06b6d4,world:"beach",mode:"drive",vibrate:true,radio:false,music:true,slow:false};
 const bank=()=>Number(localStorage.getItem("rockyCoinBank")||0);
 const bestScore=()=>Number(localStorage.getItem("rockyCityBest")||0);
 function refreshPills(){$("bestPill").textContent=bestScore().toLocaleString();
@@ -460,7 +501,8 @@ scene.fog.color.setHex(w.fog);hemi.color.setHex(w.hemi);
 sunLight.color.setHex(w.sun);sunLight.intensity=w.sunI;
 rain.visible=w.rain;petals.visible=!w.rain}
 function applyCar(){player.userData.paint.color.setHex(sel.color);
-player.scale.set(...(sel.car==="suv"?[1.12,1.35,1.05]:sel.car==="sport"?[1.05,.82,1.08]:[1,1,1]))}
+player.scale.set(...(sel.car==="suv"?[1.12,1.35,1.05]:sel.car==="sport"?[1.05,.82,1.08]:[1,1,1]));
+parkedCar.userData.paint.color.setHex(sel.color);parkedCar.scale.copy(player.scale)}
 document.querySelectorAll(".tab").forEach(tab=>tab.onclick=()=>{
 document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===tab));
 document.querySelectorAll(".tab-page").forEach(p=>p.classList.toggle("active",p.id==="tab-"+tab.dataset.tab))});
@@ -486,8 +528,11 @@ function resetGame(){
 Object.assign(state,{playing:false,paused:false,over:false,heading:0,speed:0,steer:0,
 nitro:100,health:100,coins:0,missions:0,distance:0,wanted:0,busted:0,
 policeHeading:0,policeSpeed:0,hitCooldown:0,cameraMode:0,time:0,
-mode:sel.mode,hearts:sel.hero==="evan"?4:3,missionCoins:0,countdown:3.4,jumpY:0,jumpVy:0});
+mode:sel.mode,hearts:sel.hero==="evan"?4:3,missionCoins:0,countdown:3.4,jumpY:0,jumpVy:0,onFoot:false,ko:0,punchCd:0,punchAnim:0,kickAnim:0});
 document.body.className="mode-"+sel.mode;
+parkedCar.visible=false;
+npcs.forEach(n=>{n.userData.hp=100;n.userData.aggro=false;n.userData.dead=0;
+n.position.copy(n.userData.home);n.rotation.set(0,n.rotation.y,0)});
 applyWorld(sel.world);applyCar();
 player.position.set(0,0,0);player.rotation.set(0,0,0);player.visible=sel.mode!=="run";
 police.position.set(10,0,-34);police.rotation.y=0;
@@ -496,7 +541,7 @@ checkpoint.visible=sel.mode==="city";
 $("nitroBtn").innerHTML=sel.mode==="run"?"⬆<small>JUMP</small>":"🔥<small>NITRO</small>";
 coins.forEach(c=>{c.visible=true;c.position.copy(roadPoint())});
 newCheckpoint(true);updateHUD()}
-const score=()=>state.coins*100+state.missions*500+Math.floor(state.distance/8);
+const score=()=>state.coins*100+state.missions*500+(state.ko||0)*250+Math.floor(state.distance/8);
 let audio=null,muted=false;
 function beep(freq,dur=.12,type="sine",vol=.14){if(muted)return;
 try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();
@@ -513,7 +558,10 @@ addEventListener("keydown",e=>{keys[e.code]=true;
 if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code))e.preventDefault();
 if(e.code==="KeyP"||e.code==="Escape")togglePause();
 if(e.code==="KeyC"&&state.playing)cycleCamera();
-if(e.code==="Enter"&&!state.playing)startGame()});
+if(e.code==="Enter"&&!state.playing)startGame();
+if(e.code==="KeyE")toggleDoor();
+if(e.code==="KeyF")attack("punch");
+if(e.code==="KeyG")attack("kick")});
 addEventListener("keyup",e=>keys[e.code]=false);
 document.querySelectorAll("#touch button").forEach(btn=>{const k=btn.dataset.key;
 const on=e=>{e.preventDefault();touchKeys[k]=true;btn.classList.add("on")};
@@ -539,7 +587,9 @@ $("stars").textContent="★".repeat(w)+"☆".repeat(5-w);
 $("speed").textContent=Math.round(Math.abs(state.speed)*3.6);
 $("nitroBar").style.width=state.nitro+"%";
 $("healthBar").style.width=Math.max(0,state.health)+"%";
-if(state.mode==="city"){$("missionBar").style.width="0%";
+if(state.mode==="city"){
+$("missionText").textContent=state.onFoot?"👊 Fight koro · 🚪 garite otho":"🎯 Passenger tulo — checkpoint e jao";
+$("missionBar").style.width="0%";
 $("missionDist").textContent=Math.round(player.position.distanceTo(checkpoint.position))+" m"}
 else{$("missionText").textContent=`🎯 Coin nao ${state.missionCoins}/20`;
 $("missionBar").style.width=Math.min(100,state.missionCoins/20*100)+"%";
@@ -547,12 +597,13 @@ $("missionDist").textContent=""}
 $("bustedMeter").classList.toggle("hidden",state.busted<=.02);
 $("bustedBar").style.width=state.busted*100+"%"}
 function showGameUI(show){for(const id of["scoreTop","missionBox","rightHud","speedBox","minimap","bottomButtons"])
-$(id).classList.toggle("hidden",!show)}
+$(id).classList.toggle("hidden",!show);
+$("lyric").classList.toggle("hidden",!(show&&sel.music&&!muted))}
 function startGame(){resetGame();state.playing=true;
 $("startScreen").classList.add("hidden");
 $("overScreen").classList.add("hidden");
 $("pauseScreen").classList.add("hidden");
-showGameUI(true);$("countdown").classList.remove("hidden")}
+showGameUI(true);$("countdown").classList.remove("hidden");if(sel.music)startMusic()}
 function togglePause(){if(!state.playing||state.over)return;
 state.paused=!state.paused;
 $("pauseScreen").classList.toggle("hidden",!state.paused)}
@@ -562,7 +613,7 @@ function goHome(){state.playing=state.paused=state.over=false;
 $("pauseScreen").classList.add("hidden");
 $("overScreen").classList.add("hidden");
 $("countdown").classList.add("hidden");
-showGameUI(false);player.visible=true;
+showGameUI(false);player.visible=true;parkedCar.visible=false;document.body.classList.remove("on-foot");
 heroChar.position.set(5.2,0,7);heroChar.rotation.y=-.5;
 refreshPills();$("startScreen").classList.remove("hidden")}
 function gameOver(title){state.over=true;state.playing=false;
@@ -591,7 +642,10 @@ $("soundToggle").classList.toggle("on",!muted);
 $("vibrateToggle").textContent=sel.vibrate?"ON":"OFF";
 $("vibrateToggle").classList.toggle("on",sel.vibrate);
 $("radioToggle").textContent=sel.radio?"ON":"OFF";
-$("radioToggle").classList.toggle("on",sel.radio)}
+$("radioToggle").classList.toggle("on",sel.radio);
+$("musicToggle").textContent=sel.music?"ON":"OFF";
+$("musicToggle").classList.toggle("on",sel.music);
+$("musicBtn").textContent=sel.music?"🎵":"🔇"}
 function setRadio(on){sel.radio=on;clearInterval(radioTimer);radioTimer=null;
 if(on){toast("📻 ROCKY FM");
 const notes=[523,659,784,659,587,784,880,784];let i=0;
@@ -606,6 +660,106 @@ refreshPills();syncToggles();
 fetch("/api/rocky").then(r=>r.json()).then(d=>{
 $("apiStatus").textContent=d&&d.ok?"ROCKY API online ✓":"offline mode"})
 .catch(()=>$("apiStatus").textContent="local mode (deploy korle online hobe)");
+function toggleDoor(){
+if(!state.playing||state.mode!=="city")return toast("🚪 Open City mode e gari theke nama jabe");
+if(!state.onFoot){
+if(Math.abs(state.speed)>3)return toast("🐢 Age gari slow kore thamau");
+state.onFoot=true;state.speed=0;
+parkedCar.position.copy(player.position);
+parkedCar.rotation.y=state.heading;parkedCar.visible=true;
+player.visible=false;
+const side=new THREE.Vector3(Math.cos(state.heading),0,-Math.sin(state.heading));
+player.position.addScaledVector(side,2.6);
+document.body.classList.add("on-foot");
+$("nitroBtn").innerHTML="🏃<small>RUN</small>";
+toast("🚪 ROCKY garir theke namlo! 👊 Fight ready");
+beep(440,.12,"triangle",.12);
+}else{
+if(player.position.distanceTo(parkedCar.position)>5.5)return toast("🚗 Age garir kache jao");
+state.onFoot=false;state.speed=0;
+player.position.copy(parkedCar.position);
+parkedCar.visible=false;player.visible=true;
+document.body.classList.remove("on-foot");
+$("nitroBtn").innerHTML="🔥<small>NITRO</small>";
+toast("🚗 ROCKY garite uthlo! Cholo urai dei 🏁");
+beep(660,.12,"triangle",.12)}}
+function attack(kind){
+if(!state.playing||!state.onFoot)return;
+if(state.punchCd>0)return;
+state.punchCd=.38;
+if(kind==="punch")state.punchAnim=.28;else state.kickAnim=.34;
+beep(kind==="punch"?180:130,.1,"square",.12);
+const forward=new THREE.Vector3(Math.sin(state.heading),0,Math.cos(state.heading));
+let best=null,bestDist=3.8;
+for(const npc of npcs){
+if(npc.userData.dead>0)continue;
+const to=npc.position.clone().sub(player.position);to.y=0;
+const dist=to.length();
+if(dist<bestDist&&to.normalize().dot(forward)>.25){best=npc;bestDist=dist}}
+if(!best)return;
+const dmg=kind==="punch"?34:48;
+best.userData.hp-=dmg;best.userData.aggro=true;
+best.position.addScaledVector(forward,kind==="punch"?1.1:1.9);
+best.rotation.y=Math.atan2(player.position.x-best.position.x,player.position.z-best.position.z);
+state.wanted=clamp(state.wanted+.35,1,5);
+if(sel.vibrate&&navigator.vibrate)navigator.vibrate(70);
+if(best.userData.hp<=0){
+best.userData.dead=7;best.userData.aggro=false;
+best.rotation.x=-Math.PI/2;best.position.y=.35;
+state.ko++;sfx.mission();
+toast("💥 KO! +250 · ROCKY WINNER 🏆");
+}else toast(kind==="punch"?`👊 Punch! -${dmg}`:`🦶 Kick! -${dmg}`)}
+$("doorBtn").onclick=toggleDoor;
+$("punchBtn").onclick=()=>attack("punch");
+$("kickBtn").onclick=()=>attack("kick");
+$("speedModeBtn").onclick=()=>{
+sel.slow=!sel.slow;
+$("speedModeBtn").textContent=sel.slow?"🐢":"🚀";
+toast(sel.slow?"🐢 Slow mode — aste chalau":"🚀 Fast mode — jore chalau!")};
+let musicTimer=null,musicStep=0;
+const LYRICS=["🎵 Rocky city lights are shining bright ✨",
+"🎵 Alvee Evan, we ride tonight 🌙",
+"🎵 Cute little heart, fast little car 💖",
+"🎵 Rocky, Rocky, you're my star ⭐",
+"🎵 Neon dreams and ocean breeze 🌊",
+"🎵 Sing it sweet, just you and me 🎶"];
+function musicNote(freq,dur,type,vol,slideTo){
+if(!audio)return;
+const o=audio.createOscillator(),g=audio.createGain(),now=audio.currentTime;
+o.type=type;o.frequency.setValueAtTime(freq,now);
+if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,now+dur);
+g.gain.setValueAtTime(vol,now);
+g.gain.exponentialRampToValueAtTime(.001,now+dur);
+o.connect(g).connect(audio.destination);o.start(now);o.stop(now+dur)}
+function startMusic(){
+if(musicTimer||muted)return;
+try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();
+if(audio.state==="suspended")audio.resume()}catch{return}
+$("lyric").classList.toggle("hidden",!state.playing);
+const chords=[[261.6,329.6,392],[196,246.9,392],[220,261.6,329.6],[174.6,220,349.2]];
+const melody=[523.3,659.3,784,659.3,587.3,659.3,880,784,
+659.3,523.3,587.3,659.3,698.5,659.3,587.3,523.3,
+523.3,659.3,784,880,784,659.3,587.3,659.3,
+698.5,880,784,659.3,587.3,523.3,587.3,659.3];
+musicTimer=setInterval(()=>{
+if(muted||!sel.music)return;
+const step=musicStep++,bar=Math.floor(step/8)%4,chord=chords[bar];
+if(step%16===0)$("lyric").textContent=LYRICS[Math.floor(step/16)%LYRICS.length];
+if(step%8===0)chord.forEach(f=>musicNote(f,1.7,"triangle",.028));
+if(step%2===0)musicNote(chord[0]/2,.42,"sine",.11);
+musicNote(melody[step%32],.34,"triangle",.075);
+musicNote(melody[step%32]*2,.2,"sine",.018);
+if(step%4===0)musicNote(150,.16,"sine",.16,52);
+if(step%4===2)musicNote(1200,.05,"square",.012);
+},227)}
+function stopMusic(){clearInterval(musicTimer);musicTimer=null;$("lyric").classList.add("hidden")}
+function setMusic(on){
+sel.music=on;
+if(on){setRadio(false);startMusic();toast("🎵 Rocky City Lights — English song")}
+else stopMusic();
+syncToggles();showGameUI(state.playing)}
+$("musicBtn").onclick=()=>setMusic(!sel.music);
+$("musicToggle").onclick=()=>setMusic(!sel.music);
 const mm=$("minimap").getContext("2d");
 function drawMinimap(){const S=150,mid=75,sc=mid/(CITY+20);
 mm.clearRect(0,0,S,S);mm.strokeStyle="rgba(148,163,255,.5)";mm.lineWidth=3;
@@ -617,6 +771,7 @@ coins.forEach(c=>{if(c.visible)dot(c.position.x,c.position.z,"#ffd166",2)});
 if(state.mode==="city")dot(checkpoint.position.x,checkpoint.position.z,"#00e5ff",5);
 if(state.wanted>=1)dot(police.position.x,police.position.z,"#ff3355",4.5);
 mm.fillStyle="#fff";mm.font="bold 13px Arial";mm.fillText("N",mid-4,14);
+if(state.onFoot)dot(parkedCar.position.x,parkedCar.position.z,"#67e8f9",4);
 dot(player.position.x,player.position.z,"#ffffff",5)}
 function collideBuildings(pos,radius,onHit){
 for(const c of colliders){const dx=pos.x-c.x,dz=pos.z-c.z;
@@ -636,8 +791,32 @@ ring.rotation.y+=dt*1.6;ring.position.y=3.4+Math.sin(t*2.4)*.35;
 if(state.mode!=="run"||!state.playing){
 heroChar.userData.armR.rotation.z=2.55+Math.sin(t*5)*.45;
 if(!state.playing)heroChar.position.y=Math.abs(Math.sin(t*2.2))*.08}
-npcs.forEach((npc,i)=>{npc.userData.armR.rotation.z=2.5+Math.sin(t*4.2+i*1.7)*.5;
-npc.position.y=Math.abs(Math.sin(t*2+i*2.1))*.07});
+npcs.forEach((npc,i)=>{
+const u=npc.userData;u.hitCd=Math.max(0,u.hitCd-dt);
+if(u.dead>0){u.dead-=dt;
+if(u.dead<=0){u.hp=100;npc.rotation.x=0;npc.position.copy(u.home);npc.position.y=0}
+return}
+let moving=0;
+if(state.playing&&u.aggro){
+const to=player.position.clone().sub(npc.position);to.y=0;
+const dist=to.length();
+npc.rotation.y=Math.atan2(to.x,to.z);
+if(dist>1.9){npc.position.addScaledVector(to.normalize(),3.5*dt);moving=1}
+else if(state.onFoot&&u.hitCd<=0){
+u.hitCd=1.1;damage(6);sfx.crash();
+npc.userData.armR.rotation.x=-1.5;
+toast("👊 Ouch! Fight back koro, ROCKY!");
+const back=new THREE.Vector3(Math.sin(state.heading),0,Math.cos(state.heading));
+player.position.addScaledVector(back,-.8)}
+}else{
+npc.position.x=u.home.x+Math.sin(t*.35+i*2.4)*3.2;
+npc.position.z=u.home.z+Math.cos(t*.28+i*1.9)*3.2;
+npc.rotation.y=Math.atan2(Math.cos(t*.35+i*2.4),-Math.sin(t*.28+i*1.9));
+moving=.5}
+npc.position.y=Math.abs(Math.sin(t*7+i*2.1))*.09*moving;
+npc.userData.armR.rotation.z=Math.sin(t*7+i)*.75*moving+.15;
+npc.userData.armL.rotation.z=-Math.sin(t*7+i)*.75*moving-.15;
+if(!u.aggro||!state.onFoot)npc.userData.armR.rotation.x*=.82});
 coins.forEach((c,i)=>{c.rotation.z+=dt*3;c.position.y=1.15+Math.sin(t*3+i)*.22});
 const pp=petals.geometry.attributes.position;
 for(let i=0;i<650;i++){let y=pp.getY(i)-dt*1.8;if(y<0)y=45;pp.setY(i,y);
@@ -659,24 +838,29 @@ if(state.countdown<=0){$("countdown").classList.add("hidden");
 toast(state.mode==="city"?"🏙️ Open City — ROCKY!":state.mode==="run"?"🏃 Dourao, ROCKY!":"🏁 GO, ROCKY!")}
 updateHUD();drawMinimap();renderer.render(scene,camera);return}
 state.time+=dt;state.hitCooldown=Math.max(0,state.hitCooldown-dt);
-const inp=input(),autoDrive=state.mode!=="city";
-const usingNitro=state.mode!=="run"&&inp.nitro&&(inp.gas||autoDrive)&&state.nitro>0;
-const maxSpeed=state.mode==="run"?17:usingNitro?56:39;
-if(autoDrive||inp.gas)state.speed+=(usingNitro?34:23)*dt;
-else if(inp.brake)state.speed-=(state.speed>1?34:15)*dt;
-else state.speed-=state.speed*.55*dt;
-if(inp.handbrake&&state.mode!=="run")state.speed-=state.speed*2.4*dt;
-state.speed=clamp(state.speed,autoDrive?0:-13,maxSpeed);
+const inp=input(),autoDrive=state.mode!=="city"&&!state.onFoot;
+state.punchCd=Math.max(0,state.punchCd-dt);
+state.punchAnim=Math.max(0,state.punchAnim-dt);
+state.kickAnim=Math.max(0,state.kickAnim-dt);
+const sprint=state.onFoot&&inp.nitro;
+const usingNitro=!state.onFoot&&state.mode!=="run"&&inp.nitro&&(inp.gas||autoDrive)&&state.nitro>0;
+const maxSpeed=state.onFoot?(sprint?11.5:6.5)
+:state.mode==="run"?17:sel.slow?15:usingNitro?56:39;
+if(autoDrive||inp.gas)state.speed+=(state.onFoot?15:usingNitro?34:23)*dt;
+else if(inp.brake)state.speed-=(state.speed>1?(state.onFoot?18:34):state.onFoot?10:15)*dt;
+else state.speed-=state.speed*(state.onFoot?2.2:.55)*dt;
+if(inp.handbrake&&state.mode!=="run"&&!state.onFoot)state.speed-=state.speed*2.4*dt;
+state.speed=clamp(state.speed,autoDrive?0:state.onFoot?-4.5:-13,maxSpeed);
 if(usingNitro)state.nitro=Math.max(0,state.nitro-34*dt);
 else state.nitro=Math.min(100,state.nitro+(sel.hero==="rocky"?15:7)*dt);
-if(state.mode==="run"){
-if((inp.nitro||inp.handbrake)&&state.jumpY<=0){state.jumpVy=9.5;beep(520,.12,"triangle",.1)}
+if(state.mode==="run"||state.onFoot){
+if(((state.mode==="run"&&inp.nitro)||inp.handbrake)&&state.jumpY<=0){state.jumpVy=9.5;beep(520,.12,"triangle",.1)}
 state.jumpVy-=26*dt;state.jumpY=Math.max(0,state.jumpY+state.jumpVy*dt);
 if(state.jumpY===0)state.jumpVy=0}
 const steerTarget=(inp.left?1:0)-(inp.right?1:0);
 state.steer+=(steerTarget-state.steer)*Math.min(1,dt*9);
-const grip=clamp(Math.abs(state.speed)/9,0,1)*(1-clamp(Math.abs(state.speed)/90,0,.45));
-state.heading+=state.steer*1.85*grip*dt*Math.sign(state.speed||1);
+const grip=state.onFoot?1:clamp(Math.abs(state.speed)/9,0,1)*(1-clamp(Math.abs(state.speed)/90,0,.45));
+state.heading+=state.steer*(state.onFoot?2.5:1.85)*grip*dt*Math.sign(state.speed||1);
 const forward=new THREE.Vector3(Math.sin(state.heading),0,Math.cos(state.heading));
 player.position.addScaledVector(forward,state.speed*dt);
 player.position.x=clamp(player.position.x,-CITY-6,CITY+6);
@@ -686,12 +870,20 @@ player.rotation.z=-state.steer*clamp(Math.abs(state.speed)/160,0,.14);
 player.userData.wheels.forEach(w=>w.rotation.x+=state.speed*dt/.42);
 player.userData.frontWheels.forEach(w=>w.rotation.y=state.steer*.42);
 state.distance+=Math.abs(state.speed)*dt;
-if(state.mode==="run"){
+if(state.mode==="run"||state.onFoot){
 heroChar.position.set(player.position.x,state.jumpY,player.position.z);
 heroChar.rotation.y=state.heading;
-heroChar.userData.armR.rotation.z=Math.sin(t*11)*.9}
-collideBuildings(player.position,1.7,()=>{
-if(Math.abs(state.speed)>7&&state.hitCooldown<=0){
+const swing=clamp(Math.abs(state.speed)/6,0,1);
+heroChar.userData.armR.rotation.z=Math.sin(t*11)*.9*swing;
+heroChar.userData.armL.rotation.z=-Math.sin(t*11)*.9*swing;
+heroChar.userData.armR.rotation.x=state.punchAnim>0?-1.65:0;
+heroChar.userData.armL.rotation.x=state.punchAnim>0?-.5:0;
+if(heroChar.userData.legR)heroChar.userData.legR.rotation.x=
+state.kickAnim>0?-1.35:Math.sin(t*11)*.65*swing;
+if(heroChar.userData.legL)heroChar.userData.legL.rotation.x=
+-Math.sin(t*11)*.65*swing}
+collideBuildings(player.position,state.onFoot?.75:1.7,()=>{
+if(!state.onFoot&&Math.abs(state.speed)>7&&state.hitCooldown<=0){
 damage(Math.abs(state.speed)*.55);
 state.hitCooldown=.7;sfx.crash();toast("💥 Crash!")}
 state.speed*=.35});
@@ -702,8 +894,8 @@ if(tr.pos<-CITY-16)tr.pos=CITY+16;
 placeTraffic(tr);
 tr.car.userData.wheels.forEach(w=>w.rotation.x+=tr.speed*dt/.42);
 if(tr.car.position.distanceTo(player.position)<3.6&&state.hitCooldown<=0&&state.jumpY<1.1){
-damage(9);state.hitCooldown=.9;
-state.wanted=clamp(state.wanted+.6,1,5);
+damage(state.onFoot?12:9);state.hitCooldown=.9;
+if(!state.onFoot)state.wanted=clamp(state.wanted+.6,1,5);
 state.speed*=.4;sfx.crash();toast("🚔 Police pichone! Wanted ★")}}
 for(const coin of coins){
 if(coin.visible&&coin.position.distanceTo(player.position)<(sel.hero==="alvee"?7.5:3.6)){
@@ -748,7 +940,7 @@ let desired,look;
 if(state.cameraMode===2){
 desired=player.position.clone().add(new THREE.Vector3(0,62,-18));
 look=player.position.clone();camPos.lerp(desired,Math.min(1,dt*4))}
-else{const dist=state.cameraMode===1?7.5:13.5,height=state.cameraMode===1?3.1:5.6;
+else{const dist=state.onFoot?8.5:state.cameraMode===1?7.5:13.5,height=state.onFoot?3.6:state.cameraMode===1?3.1:5.6;
 desired=player.position.clone().addScaledVector(forward,-dist).add(new THREE.Vector3(0,height,0));
 look=player.position.clone().addScaledVector(forward,11).add(new THREE.Vector3(0,1.4,0));
 camPos.lerp(desired,Math.min(1,dt*5.5))}
