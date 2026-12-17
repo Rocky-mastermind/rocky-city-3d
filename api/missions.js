@@ -1,5 +1,4 @@
-// ROCKY CITY 3D missions API — by ALVEE EVAN
-// GET /api/missions
+// api/missions.js
 export default function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.status(200).json({
