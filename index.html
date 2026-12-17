@@ -1,7 +1,9 @@
 <!doctype html>
 <!-- index.html | ROCKY CITY 3D by ALVEE EVAN
-Open City: door/E gari theke nama-otha, punch/F, kick/G,
-gas samne, brake pichone/back, RUN sprint, slow/fast button, English song -->
+Big open city sandbox: drive, run, fight, shoot, enter any car.
+Controls: E enter/exit car, F punch, G kick, H shoot, R reload,
+gas forward, brake/reverse, RUN sprint, slow/fast, English song.
+All text in English. Original game inspired by big-city sandbox games. -->
 <html lang="en"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -46,6 +48,9 @@ button{font:inherit;cursor:pointer;border:0;color:#fff}
 #touch .gas{width:76px;height:76px;background:rgba(34,197,94,.5)}
 #touch .nitro{width:84px;height:84px;border-color:#ff8a00;background:rgba(60,20,4,.65);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
 #touch .nitro small{font-size:10px;font-weight:900;color:#ffb020;letter-spacing:1px}
+#chatFeed{position:fixed;left:12px;top:150px;z-index:9;max-width:250px;font-size:12px;line-height:1.5;color:#e0f2fe;text-shadow:0 1px 6px #000;pointer-events:none}
+#chatFeed div{background:rgba(8,3,24,.45);border-radius:10px;padding:4px 9px;margin-bottom:5px}
+#weaponPill{font-weight:900}
 #lyric{position:fixed;left:50%;transform:translateX(-50%);bottom:292px;z-index:10;background:rgba(10,4,28,.55);border:1px solid rgba(255,183,213,.5);color:#ffe4f1;padding:7px 16px;border-radius:999px;font-weight:800;font-size:14px;white-space:nowrap;backdrop-filter:blur(8px)}
 #touch .fight{display:none;background:rgba(190,24,93,.62);border-color:#f9a8d4}
 body.on-foot #touch .fight{display:block}
@@ -104,11 +109,14 @@ h1 span{background:linear-gradient(90deg,#00e5ff,#67e8f9);-webkit-background-cli
 <body>
 <canvas id="game"></canvas><div id="vignette"></div>
 <div id="scoreTop" class="hidden">0</div>
-<div id="missionBox" class="hidden"><strong id="missionText">🎯 Coin nao 0/20</strong>
+<div id="missionBox" class="hidden"><strong id="missionText">🎯 Collect coins 0/20</strong>
 <div class="mission-progress"><i id="missionBar"></i></div><span id="missionDist"></span></div>
-<div id="rightHud" class="hidden"><div class="pill">🪙 <b id="coins">0</b></div>
+<div id="rightHud" class="hidden"><div class="pill">💵 $<b id="money">0</b></div>
+<div class="pill">🪙 <b id="coins">0</b></div>
+<div class="pill" id="weaponPill">👊 Fist</div>
 <div id="hearts">❤️❤️❤️</div><div id="stars">☆☆☆☆☆</div></div>
 <canvas id="minimap" width="150" height="150" class="hidden"></canvas>
+<div id="chatFeed" class="hidden"></div>
 <div id="countdown" class="hidden">3</div><div id="toast"></div>
 <div id="bustedMeter" class="hidden"><span>BUSTED</span><div><i id="bustedBar"></i></div></div>
 <div id="lyric" class="hidden">🎵 Rocky city lights are shining bright ✨</div>
@@ -123,7 +131,7 @@ h1 span{background:linear-gradient(90deg,#00e5ff,#67e8f9);-webkit-background-cli
 <button data-key="left">◀</button><button data-key="brake">▼</button>
 <button data-key="nitro" class="nitro" id="nitroBtn">🔥<small>NITRO</small></button>
 <button data-key="gas" class="gas">▲</button><button data-key="right">▶</button>
-<button id="punchBtn" class="fight">👊</button><button id="kickBtn" class="fight">🦶</button>
+<button id="punchBtn" class="fight">👊</button><button id="kickBtn" class="fight">🦶</button><button id="shootBtn" class="fight">🎯</button>
 </div></div>
 <section id="startScreen"><div class="hero-shade"></div>
 <div class="menu-top"><p class="eyebrow">ALVEE EVAN PRESENTS</p>
@@ -135,9 +143,10 @@ h1 span{background:linear-gradient(90deg,#00e5ff,#67e8f9);-webkit-background-cli
 <button class="tab active" data-tab="hero">🧑 Hero</button>
 <button class="tab" data-tab="garage">🚗 Garage</button>
 <button class="tab" data-tab="world">🌴 World</button>
+<button class="tab" data-tab="weapon">🔫 Weapon</button>
 <button class="tab" data-tab="setting">⚙️ Setting</button></nav>
 <div class="tab-page active" id="tab-hero"><div class="cards">
-<button class="card selected" data-hero="rocky"><span class="avatar">🧑‍🎤</span><b>Rocky</b><small>Lomba nitro</small></button>
+<button class="card selected" data-hero="rocky"><span class="avatar">🧑‍🎤</span><b>Rocky</b><small>Long nitro</small></button>
 <button class="card" data-hero="alvee"><span class="avatar">🎧</span><b>Alvee</b><small>Coin magnet</small></button>
 <button class="card" data-hero="evan"><span class="avatar">🧢</span><b>Evan</b><small>+1 life</small></button>
 </div></div>
@@ -158,12 +167,24 @@ h1 span{background:linear-gradient(90deg,#00e5ff,#67e8f9);-webkit-background-cli
 <button class="card" data-world="neon"><span class="avatar">🌃</span><b>Neon</b><small>Night city</small></button>
 <button class="card" data-world="rain"><span class="avatar">🌧️</span><b>Rain</b><small>Rainy city</small></button>
 </div></div>
+<div class="tab-page" id="tab-weapon"><div class="cards">
+<button class="card selected" data-weapon="fist"><span class="avatar">👊</span><b>Fist</b><small>Punch + Kick</small></button>
+<button class="card" data-weapon="pistol"><span class="avatar">🔫</span><b>Pistol</b><small>Ammo 60</small></button>
+<button class="card" data-weapon="rifle"><span class="avatar">🎯</span><b>Rifle</b><small>Ammo 120</small></button>
+</div>
+<div class="setting-row" style="margin-top:12px"><span>🎨 Hero hair color</span><span>
+<button class="swatch selected" data-hair="0x1d2fa8" style="background:#1d2fa8;width:34px;height:34px"></button>
+<button class="swatch" data-hair="0xec4899" style="background:#ec4899;width:34px;height:34px"></button>
+<button class="swatch" data-hair="0xf59e0b" style="background:#f59e0b;width:34px;height:34px"></button>
+<button class="swatch" data-hair="0x22c55e" style="background:#22c55e;width:34px;height:34px"></button>
+<button class="swatch" data-hair="0xf8fafc" style="background:#f8fafc;width:34px;height:34px"></button>
+</span></div></div>
 <div class="tab-page" id="tab-setting">
 <div class="setting-row"><span>🔊 Sound</span><button class="toggle on" id="soundToggle">ON</button></div>
 <div class="setting-row"><span>📳 Vibration</span><button class="toggle on" id="vibrateToggle">ON</button></div>
 <div class="setting-row"><span>📻 Radio — ROCKY FM</span><button class="toggle" id="radioToggle">OFF</button></div>
 <div class="setting-row"><span>🎵 English Song — Rocky City Lights</span><button class="toggle on" id="musicToggle">ON</button></div>
-<div class="setting-row"><span>🚪 Gari theke nama / otha</span><span>🚪 button · E</span></div>
+<div class="setting-row"><span>🚪 Enter / exit car</span><span>🚪 button · E</span></div>
 <div class="setting-row"><span>👊 Fight</span><span>👊 Punch · 🦶 Kick · F / G</span></div>
 </div>
 <nav class="modes">
@@ -171,7 +192,7 @@ h1 span{background:linear-gradient(90deg,#00e5ff,#67e8f9);-webkit-background-cli
 <button class="mode" data-mode="run">🏃 Run</button>
 <button class="mode" data-mode="city">🏙️ Open City</button></nav>
 <button id="playBtn">▶ &nbsp;START</button>
-<p class="cholo">Cholo urai dei! 🏁 · ROCKY CITY 3D by <b>ALVEE EVAN</b></p>
+<p class="cholo">Welcome to the big city! 🏁 · ROCKY CITY 3D by <b>ALVEE EVAN</b></p>
 <p class="api-line">API: <b id="apiStatus">checking…</b> · <a href="/api/rocky" target="_blank">/api/rocky</a></p>
 </div></section>
 <section id="pauseScreen" class="overlay hidden"><div class="panel">
@@ -393,10 +414,34 @@ headlight.position.set(0,1,2.6);headlight.target.position.set(0,0,26);
 player.add(headlight,headlight.target);
 const police=makeCar(0xf8fafc,{police:true});scene.add(police);
 const parkedCar=makeCar(0x06b6d4,{hero:true});parkedCar.visible=false;scene.add(parkedCar);
+const helicopter=new THREE.Group();
+{const heliBody=new THREE.Mesh(new THREE.BoxGeometry(2.6,2,6),
+new THREE.MeshStandardMaterial({color:0x1f2937,roughness:.35,metalness:.7}));
+heliBody.castShadow=true;helicopter.add(heliBody);
+const heliGlass=new THREE.Mesh(new THREE.BoxGeometry(2.2,1.2,1.6),
+new THREE.MeshStandardMaterial({color:0x67e8f9,roughness:.1,metalness:.8,emissive:0x164e63,emissiveIntensity:.8}));
+heliGlass.position.set(0,.25,2.6);helicopter.add(heliGlass);
+const heliStripe=new THREE.Mesh(new THREE.BoxGeometry(2.7,.45,6.1),
+new THREE.MeshBasicMaterial({color:0xffd166}));
+heliStripe.position.y=-.55;helicopter.add(heliStripe);
+const tail=new THREE.Mesh(new THREE.BoxGeometry(.55,.55,5),
+new THREE.MeshStandardMaterial({color:0x1f2937,roughness:.4,metalness:.6}));
+tail.position.set(0,.35,-5.2);helicopter.add(tail);
+const rotor=new THREE.Mesh(new THREE.BoxGeometry(11,.09,.55),
+new THREE.MeshBasicMaterial({color:0xe2e8f0}));
+rotor.position.y=1.45;rotor.name="rotor";helicopter.add(rotor);
+const heliSign=new THREE.Mesh(new THREE.PlaneGeometry(4.6,.8),
+new THREE.MeshBasicMaterial({map:signTex("POLICE","#ffd166")}));
+heliSign.position.set(1.36,0,0);heliSign.rotation.y=Math.PI/2;helicopter.add(heliSign);
+const search=new THREE.SpotLight(0xfff7cc,900,90,.32,.5,1.4);
+search.position.set(0,-1,1);helicopter.add(search,search.target);
+helicopter.userData.search=search}
+helicopter.visible=false;scene.add(helicopter);
 function makeAnime(hairColor,outfitColor,name){
 const g=new THREE.Group();
 const skin=new THREE.MeshStandardMaterial({color:0xf2c49b,roughness:.65});
 const hairM=new THREE.MeshStandardMaterial({color:hairColor,roughness:.45,emissive:hairColor,emissiveIntensity:.35});
+g.userData.hairMat=hairM;
 const outfit=new THREE.MeshStandardMaterial({color:outfitColor,roughness:.75,emissive:0x220011,emissiveIntensity:.4});
 const head=new THREE.Mesh(new THREE.SphereGeometry(.34,24,18),skin);
 head.position.y=2.55;head.scale.set(.88,1.08,.94);g.add(head);
@@ -450,12 +495,16 @@ const npcs=[];
 for(const[hair,outfit,x,z,r]of[[0xec4899,0x7c3aed,-6.5,18,.7],[0xf59e0b,0x0ea5e9,9.5,44,-.9],
 [0x22c55e,0x111827,-9.5,-38,1.4],[0xef4444,0xf8fafc,64.5,12,-1.5],
 [0x06b6d4,0xec4899,-64.5,-14,1.6],[0xa855f7,0xf59e0b,12,-64.5,.2],
-[0xf8fafc,0xdc2626,-14,64.5,3],[0x1d2fa8,0x10b981,120.5,-42,-1.2]]){
+[0xf8fafc,0xdc2626,-14,64.5,3],[0x1d2fa8,0x10b981,120.5,-42,-1.2],
+[0xff2e63,0x111827,42,64.5,2.2],[0x00e5ff,0xf59e0b,-42,-64.5,.8],
+[0xffd166,0x7c3aed,176.5,30,-1.4],[0x111827,0xec4899,-176.5,-30,1.5],
+[0x65a30d,0x0ea5e9,30,176.5,3.1],[0xdc2626,0xf8fafc,-30,-176.5,0],
+[0xa855f7,0x22c55e,98.5,-98.5,-.7],[0xf59e0b,0xdc2626,-98.5,98.5,2.4]]){
 const npc=makeAnime(hair,outfit);npc.position.set(x,0,z);npc.rotation.y=r;
 npc.userData.hp=100;npc.userData.home=new THREE.Vector3(x,0,z);
 npc.userData.aggro=false;npc.userData.dead=0;npc.userData.hitCd=0;npcs.push(npc)}
 const traffic=[];
-for(let i=0;i<16;i++){
+for(let i=0;i<24;i++){
 const car=makeCar(pick([0x2563eb,0xdc2626,0xf59e0b,0x10b981,0x8b5cf6,0xec4899,0xe2e8f0,0x06b6d4]));
 const vertical=Math.random()<.5,dir=Math.random()<.5?1:-1;
 const t={car,vertical,dir,speed:rand(8,15),pos:rand(-CITY,CITY)};
@@ -484,7 +533,7 @@ beam.position.y=23;
 const cpSign=new THREE.Sprite(new THREE.SpriteMaterial({map:signTex("ROCKY MISSION","#00e5ff"),transparent:true,depthWrite:false}));
 cpSign.scale.set(7,1.75,1);cpSign.position.y=8.4;
 checkpoint.add(ring,beam,cpSign);scene.add(checkpoint);
-const sel={hero:"rocky",car:"sedan",color:0x06b6d4,world:"beach",mode:"drive",vibrate:true,radio:false,music:true,slow:false};
+const sel={hero:"rocky",car:"sedan",color:0x06b6d4,world:"beach",mode:"drive",vibrate:true,radio:false,music:true,slow:false,weapon:"fist"};
 const bank=()=>Number(localStorage.getItem("rockyCoinBank")||0);
 const bestScore=()=>Number(localStorage.getItem("rockyCityBest")||0);
 function refreshPills(){$("bestPill").textContent=bestScore().toLocaleString();
@@ -509,26 +558,36 @@ document.querySelectorAll(".tab-page").forEach(p=>p.classList.toggle("active",p.
 const selectCard=(s,btn)=>document.querySelectorAll(s).forEach(c=>c.classList.toggle("selected",c===btn));
 document.querySelectorAll("[data-hero]").forEach(b=>b.onclick=()=>{sel.hero=b.dataset.hero;selectCard("[data-hero]",b);beep(880,.08,"triangle")});
 document.querySelectorAll("[data-car]").forEach(b=>b.onclick=()=>{
-if(bank()<Number(b.dataset.price))return toast(`🔒 ${b.dataset.price} coin lagbe`);
+if(bank()<Number(b.dataset.price))return toast(`🔒 ${b.dataset.price} coins needed`);
 sel.car=b.dataset.car;selectCard("[data-car]",b);applyCar();beep(880,.08,"triangle")});
 document.querySelectorAll(".swatch").forEach(b=>b.onclick=()=>{
-if(bank()<Number(b.dataset.price))return toast(`🔒 ${b.dataset.price} coin lagbe`);
+if(bank()<Number(b.dataset.price))return toast(`🔒 ${b.dataset.price} coins needed`);
 sel.color=Number(b.dataset.color);selectCard(".swatch",b);applyCar();beep(990,.08,"triangle")});
 document.querySelectorAll("[data-world]").forEach(b=>b.onclick=()=>{
 sel.world=b.dataset.world;selectCard("[data-world]",b);applyWorld(sel.world);beep(770,.08,"triangle")});
 document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>{
 sel.mode=b.dataset.mode;
 document.querySelectorAll(".mode").forEach(m=>m.classList.toggle("active",m===b));beep(660,.08,"triangle")});
+document.querySelectorAll("[data-weapon]").forEach(b=>b.onclick=()=>{
+sel.weapon=b.dataset.weapon;selectCard("[data-weapon]",b);
+toast(sel.weapon==="fist"?"👊 Fist selected":sel.weapon==="pistol"?"🔫 Pistol selected":"🎯 Rifle selected");
+beep(760,.08,"triangle")});
+document.querySelectorAll("[data-hair]").forEach(b=>b.onclick=()=>{
+selectCard("[data-hair]",b);
+const c=Number(b.dataset.hair);
+heroChar.userData.hairMat.color.setHex(c);
+heroChar.userData.hairMat.emissive.setHex(c);
+beep(920,.08,"triangle")});
 const state={};
 function newCheckpoint(first=false){let p;
 do{p=roadPoint()}while(p.distanceTo(player.position)<(first?55:85));
 checkpoint.position.set(p.x,0,p.z);
-$("missionText").textContent="🎯 Passenger tulo — checkpoint e jao"}
+$("missionText").textContent="🎯 Pick up the passenger — reach the checkpoint"}
 function resetGame(){
 Object.assign(state,{playing:false,paused:false,over:false,heading:0,speed:0,steer:0,
 nitro:100,health:100,coins:0,missions:0,distance:0,wanted:0,busted:0,
 policeHeading:0,policeSpeed:0,hitCooldown:0,cameraMode:0,time:0,
-mode:sel.mode,hearts:sel.hero==="evan"?4:3,missionCoins:0,countdown:3.4,jumpY:0,jumpVy:0,onFoot:false,ko:0,punchCd:0,punchAnim:0,kickAnim:0});
+mode:sel.mode,hearts:sel.hero==="evan"?4:3,missionCoins:0,countdown:3.4,jumpY:0,jumpVy:0,onFoot:false,ko:0,punchCd:0,punchAnim:0,kickAnim:0,ammo:sel.weapon==="rifle"?120:sel.weapon==="pistol"?60:0,shootCd:0});
 document.body.className="mode-"+sel.mode;
 parkedCar.visible=false;
 npcs.forEach(n=>{n.userData.hp=100;n.userData.aggro=false;n.userData.dead=0;
@@ -561,7 +620,9 @@ if(e.code==="KeyC"&&state.playing)cycleCamera();
 if(e.code==="Enter"&&!state.playing)startGame();
 if(e.code==="KeyE")toggleDoor();
 if(e.code==="KeyF")attack("punch");
-if(e.code==="KeyG")attack("kick")});
+if(e.code==="KeyG")attack("kick");
+if(e.code==="KeyH")shoot();
+if(e.code==="KeyR")reloadWeapon()});
 addEventListener("keyup",e=>keys[e.code]=false);
 document.querySelectorAll("#touch button").forEach(btn=>{const k=btn.dataset.key;
 const on=e=>{e.preventDefault();touchKeys[k]=true;btn.classList.add("on")};
@@ -579,6 +640,9 @@ clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),1
 function updateHUD(){
 $("scoreTop").textContent=score().toLocaleString();
 $("coins").textContent=state.coins;
+$("money").textContent=(bank()*10+state.coins*10+(state.ko||0)*50).toLocaleString();
+$("weaponPill").textContent=sel.weapon==="fist"?"👊 Fist"
+:sel.weapon==="pistol"?`🔫 Pistol · ${state.ammo}`:`🎯 Rifle · ${state.ammo}`;
 const maxHearts=sel.hero==="evan"?4:3;
 $("hearts").textContent=state.mode==="city"?`❤️ ${Math.max(0,Math.round(state.health))}%`
 :"❤️".repeat(Math.max(0,state.hearts))+"🖤".repeat(Math.max(0,maxHearts-state.hearts));
@@ -588,22 +652,23 @@ $("speed").textContent=Math.round(Math.abs(state.speed)*3.6);
 $("nitroBar").style.width=state.nitro+"%";
 $("healthBar").style.width=Math.max(0,state.health)+"%";
 if(state.mode==="city"){
-$("missionText").textContent=state.onFoot?"👊 Fight koro · 🚪 garite otho":"🎯 Passenger tulo — checkpoint e jao";
+$("missionText").textContent=state.onFoot?"👊 Fight · 🔫 Shoot · 🚪 Enter car":"🎯 Pick up the passenger — reach the checkpoint";
 $("missionBar").style.width="0%";
 $("missionDist").textContent=Math.round(player.position.distanceTo(checkpoint.position))+" m"}
-else{$("missionText").textContent=`🎯 Coin nao ${state.missionCoins}/20`;
+else{$("missionText").textContent=`🎯 Collect coins ${state.missionCoins}/20`;
 $("missionBar").style.width=Math.min(100,state.missionCoins/20*100)+"%";
 $("missionDist").textContent=""}
 $("bustedMeter").classList.toggle("hidden",state.busted<=.02);
 $("bustedBar").style.width=state.busted*100+"%"}
 function showGameUI(show){for(const id of["scoreTop","missionBox","rightHud","speedBox","minimap","bottomButtons"])
 $(id).classList.toggle("hidden",!show);
-$("lyric").classList.toggle("hidden",!(show&&sel.music&&!muted))}
+$("lyric").classList.toggle("hidden",!(show&&sel.music&&!muted));
+$("chatFeed").classList.toggle("hidden",!show)}
 function startGame(){resetGame();state.playing=true;
 $("startScreen").classList.add("hidden");
 $("overScreen").classList.add("hidden");
 $("pauseScreen").classList.add("hidden");
-showGameUI(true);$("countdown").classList.remove("hidden");if(sel.music)startMusic()}
+showGameUI(true);$("countdown").classList.remove("hidden");if(sel.music)startMusic();startChat()}
 function togglePause(){if(!state.playing||state.over)return;
 state.paused=!state.paused;
 $("pauseScreen").classList.toggle("hidden",!state.paused)}
@@ -659,11 +724,11 @@ $("vibrateToggle").onclick=()=>{sel.vibrate=!sel.vibrate;syncToggles()};
 refreshPills();syncToggles();
 fetch("/api/rocky").then(r=>r.json()).then(d=>{
 $("apiStatus").textContent=d&&d.ok?"ROCKY API online ✓":"offline mode"})
-.catch(()=>$("apiStatus").textContent="local mode (deploy korle online hobe)");
+.catch(()=>$("apiStatus").textContent="local mode (online after deploy)");
 function toggleDoor(){
-if(!state.playing||state.mode!=="city")return toast("🚪 Open City mode e gari theke nama jabe");
+if(!state.playing||state.mode!=="city")return toast("🚪 Enter/exit works in Open City mode");
 if(!state.onFoot){
-if(Math.abs(state.speed)>3)return toast("🐢 Age gari slow kore thamau");
+if(Math.abs(state.speed)>3)return toast("🐢 Slow down and stop first");
 state.onFoot=true;state.speed=0;
 parkedCar.position.copy(player.position);
 parkedCar.rotation.y=state.heading;parkedCar.visible=true;
@@ -672,16 +737,28 @@ const side=new THREE.Vector3(Math.cos(state.heading),0,-Math.sin(state.heading))
 player.position.addScaledVector(side,2.6);
 document.body.classList.add("on-foot");
 $("nitroBtn").innerHTML="🏃<small>RUN</small>";
-toast("🚪 ROCKY garir theke namlo! 👊 Fight ready");
+toast("🚪 ROCKY got out! 👊 Fight ready");
 beep(440,.12,"triangle",.12);
 }else{
-if(player.position.distanceTo(parkedCar.position)>5.5)return toast("🚗 Age garir kache jao");
+if(player.position.distanceTo(parkedCar.position)>5.5){
+const nearCar=traffic.find(tr=>tr.car.position.distanceTo(player.position)<5.5);
+if(!nearCar)return toast("🚗 Go near a car first");
+player.position.copy(nearCar.car.position);
+state.heading=nearCar.car.rotation.y;
+player.userData.paint.color.copy(nearCar.car.userData.paint.color);
+nearCar.pos=rand(-CITY,CITY);placeTraffic(nearCar);
+parkedCar.visible=false;player.visible=true;state.onFoot=false;state.speed=0;
+document.body.classList.remove("on-foot");
+$("nitroBtn").innerHTML="🔥<small>NITRO</small>";
+state.wanted=clamp(state.wanted+1,1,5);
+toast("🚗 You took the car! Police alert ★");
+beep(520,.14,"triangle",.14);return}
 state.onFoot=false;state.speed=0;
 player.position.copy(parkedCar.position);
 parkedCar.visible=false;player.visible=true;
 document.body.classList.remove("on-foot");
 $("nitroBtn").innerHTML="🔥<small>NITRO</small>";
-toast("🚗 ROCKY garite uthlo! Cholo urai dei 🏁");
+toast("🚗 ROCKY is driving! Let us go 🏁");
 beep(660,.12,"triangle",.12)}}
 function attack(kind){
 if(!state.playing||!state.onFoot)return;
@@ -712,10 +789,65 @@ toast("💥 KO! +250 · ROCKY WINNER 🏆");
 $("doorBtn").onclick=toggleDoor;
 $("punchBtn").onclick=()=>attack("punch");
 $("kickBtn").onclick=()=>attack("kick");
+const tracers=[];
+function reloadWeapon(){
+if(sel.weapon==="fist")return;
+state.ammo=sel.weapon==="rifle"?120:60;
+toast("🔄 Weapon reloaded");beep(980,.1,"triangle",.1)}
+function shoot(){
+if(!state.playing||state.paused)return;
+if(sel.weapon==="fist")return attack("punch");
+if(state.shootCd>0)return;
+if(state.ammo<=0){toast("🔫 No ammo — reloading");return reloadWeapon()}
+state.shootCd=sel.weapon==="rifle"?.13:.24;
+state.ammo--;state.punchAnim=.18;
+beep(sel.weapon==="rifle"?220:300,.07,"square",.16);
+if(sel.vibrate&&navigator.vibrate)navigator.vibrate(35);
+const forward=new THREE.Vector3(Math.sin(state.heading),0,Math.cos(state.heading));
+const from=player.position.clone().add(new THREE.Vector3(0,1.9,0)).addScaledVector(forward,1.2);
+let best=null,bestDist=58;
+for(const npc of npcs){
+if(npc.userData.dead>0)continue;
+const to=npc.position.clone().sub(player.position);to.y=0;
+const dist=to.length();
+if(dist<bestDist&&to.normalize().dot(forward)>.86){best=npc;bestDist=dist}}
+const toPoint=best?best.position.clone().add(new THREE.Vector3(0,1.7,0))
+:from.clone().addScaledVector(forward,55);
+const geo=new THREE.BufferGeometry().setFromPoints([from,toPoint]);
+const line=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0xffd166,transparent:true,opacity:.95}));
+scene.add(line);tracers.push({line,life:.09});
+const flash=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex("rgba(255,240,180,1)","rgba(255,140,0,.7)"),transparent:true,depthWrite:false}));
+flash.scale.set(2.2,2.2,1);flash.position.copy(from);scene.add(flash);
+tracers.push({line:flash,life:.07});
+state.wanted=clamp(state.wanted+.25,1,5);
+if(!best)return;
+const dmg=sel.weapon==="rifle"?42:58;
+best.userData.hp-=dmg;best.userData.aggro=true;
+best.position.addScaledVector(forward,.7);
+if(best.userData.hp<=0&&best.userData.dead<=0){
+best.userData.dead=7;best.userData.aggro=false;
+best.rotation.x=-Math.PI/2;best.position.y=.35;
+state.ko++;sfx.mission();toast("💥 KO! +250 · ROCKY WINNER 🏆");
+}else toast(`🎯 Hit! -${dmg}`)}
+$("shootBtn").onclick=shoot;
+let chatTimer=null;
+const BOT_CHAT=[["Evan_Pro","Nice car, Rocky! 🚗"],["Alvee_King","Meet me at the beach 🌴"],
+["NeonQueen","Race at the checkpoint? 🏁"],["CityRider","Police near the bridge! 🚔"],
+["Mira_Cute","Your song is so cute 🎵"],["RockyFan","Big city, big dreams ✨"],
+["TurboSam","Slow or fast today? 🚀"],["BeachBoy","Palm trees look amazing 🌴"]];
+function startChat(){
+clearInterval(chatTimer);
+const feed=$("chatFeed");feed.innerHTML="";
+const add=()=>{const[name,msg]=pick(BOT_CHAT);
+const div=document.createElement("div");
+div.textContent=`💬 ${name}: ${msg}`;
+feed.appendChild(div);
+while(feed.children.length>4)feed.removeChild(feed.firstChild)};
+add();chatTimer=setInterval(add,6500)}
 $("speedModeBtn").onclick=()=>{
 sel.slow=!sel.slow;
 $("speedModeBtn").textContent=sel.slow?"🐢":"🚀";
-toast(sel.slow?"🐢 Slow mode — aste chalau":"🚀 Fast mode — jore chalau!")};
+toast(sel.slow?"🐢 Slow mode — drive carefully":"🚀 Fast mode — full speed!")};
 let musicTimer=null,musicStep=0;
 const LYRICS=["🎵 Rocky city lights are shining bright ✨",
 "🎵 Alvee Evan, we ride tonight 🌙",
@@ -805,7 +937,7 @@ if(dist>1.9){npc.position.addScaledVector(to.normalize(),3.5*dt);moving=1}
 else if(state.onFoot&&u.hitCd<=0){
 u.hitCd=1.1;damage(6);sfx.crash();
 npc.userData.armR.rotation.x=-1.5;
-toast("👊 Ouch! Fight back koro, ROCKY!");
+toast("👊 Ouch! Fight back, ROCKY!");
 const back=new THREE.Vector3(Math.sin(state.heading),0,Math.cos(state.heading));
 player.position.addScaledVector(back,-.8)}
 }else{
@@ -817,6 +949,15 @@ npc.position.y=Math.abs(Math.sin(t*7+i*2.1))*.09*moving;
 npc.userData.armR.rotation.z=Math.sin(t*7+i)*.75*moving+.15;
 npc.userData.armL.rotation.z=-Math.sin(t*7+i)*.75*moving-.15;
 if(!u.aggro||!state.onFoot)npc.userData.armR.rotation.x*=.82});
+for(let i=tracers.length-1;i>=0;i--){tracers[i].life-=dt;
+if(tracers[i].life<=0){scene.remove(tracers[i].line);tracers.splice(i,1)}}
+helicopter.visible=state.playing&&state.wanted>=3;
+if(helicopter.visible){
+const ha=t*.55;
+helicopter.position.set(player.position.x+Math.cos(ha)*27,34,player.position.z+Math.sin(ha)*27);
+helicopter.rotation.y=Math.atan2(player.position.x-helicopter.position.x,player.position.z-helicopter.position.z);
+helicopter.getObjectByName("rotor").rotation.y+=dt*28;
+helicopter.userData.search.target.position.copy(player.position)}
 coins.forEach((c,i)=>{c.rotation.z+=dt*3;c.position.y=1.15+Math.sin(t*3+i)*.22});
 const pp=petals.geometry.attributes.position;
 for(let i=0;i<650;i++){let y=pp.getY(i)-dt*1.8;if(y<0)y=45;pp.setY(i,y);
@@ -835,11 +976,12 @@ const label=state.countdown>.4?String(Math.ceil(state.countdown-.4)):"GO!";
 if($("countdown").textContent!==label){$("countdown").textContent=label;
 beep(label==="GO!"?1180:660,.16,"triangle",.16)}
 if(state.countdown<=0){$("countdown").classList.add("hidden");
-toast(state.mode==="city"?"🏙️ Open City — ROCKY!":state.mode==="run"?"🏃 Dourao, ROCKY!":"🏁 GO, ROCKY!")}
+toast(state.mode==="city"?"🏙️ Open City — ROCKY!":state.mode==="run"?"🏃 Run, ROCKY!":"🏁 GO, ROCKY!")}
 updateHUD();drawMinimap();renderer.render(scene,camera);return}
 state.time+=dt;state.hitCooldown=Math.max(0,state.hitCooldown-dt);
 const inp=input(),autoDrive=state.mode!=="city"&&!state.onFoot;
 state.punchCd=Math.max(0,state.punchCd-dt);
+state.shootCd=Math.max(0,(state.shootCd||0)-dt);
 state.punchAnim=Math.max(0,state.punchAnim-dt);
 state.kickAnim=Math.max(0,state.kickAnim-dt);
 const sprint=state.onFoot&&inp.nitro;
@@ -896,7 +1038,7 @@ tr.car.userData.wheels.forEach(w=>w.rotation.x+=tr.speed*dt/.42);
 if(tr.car.position.distanceTo(player.position)<3.6&&state.hitCooldown<=0&&state.jumpY<1.1){
 damage(state.onFoot?12:9);state.hitCooldown=.9;
 if(!state.onFoot)state.wanted=clamp(state.wanted+.6,1,5);
-state.speed*=.4;sfx.crash();toast("🚔 Police pichone! Wanted ★")}}
+state.speed*=.4;sfx.crash();toast("🚔 Police behind you! Wanted ★")}}
 for(const coin of coins){
 if(coin.visible&&coin.position.distanceTo(player.position)<(sel.hero==="alvee"?7.5:3.6)){
 coin.visible=false;state.coins++;
