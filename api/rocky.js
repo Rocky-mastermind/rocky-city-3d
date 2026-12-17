@@ -6,7 +6,7 @@ export default function handler(req, res) {
     name: "ROCKY CITY 3D",
     owner: "ALVEE EVAN",
     brand: "ROCKY",
-    version: "1.0.0",
+    version: "2.0.0",
     free: true,
     hosting: "GitHub + Vercel",
     endpoints: {
